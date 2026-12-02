@@ -11,8 +11,10 @@ import {
   type EvidenceItem,
   type Polarity,
 } from './research-data';
+import { StudySection } from './StudySection';
 
 const TOC: readonly TocEntry[] = [
+  { id: 'study', title: 'Our study' },
   { id: 'changes', title: 'Each change' },
   { id: 'tune', title: 'How Tune measures' },
   { id: 'decisions', title: 'How WebAble decides' },
@@ -99,7 +101,7 @@ function Evidence({
 /** Every change on one screen: its evidence and what WebAble does, each linked to its block. */
 function ChangeTable({ items }: { items: readonly EvidenceItem[] }) {
   return (
-    <table className="ws-table">
+    <table className="ws-table ws-table--changes">
       <caption className="sr-only">
         Each change, how strong its evidence is, and what WebAble does
       </caption>
@@ -137,6 +139,8 @@ export function ResearchDoc() {
       toc={TOC}
       notes
     >
+      <StudySection />
+
       <DocSection
         id="changes"
         title="Each change"

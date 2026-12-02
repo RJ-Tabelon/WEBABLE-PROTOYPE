@@ -7,8 +7,9 @@ import {
 } from '@webable/ui';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, type ReactNode } from 'react';
-import { applyFitUi, readFitUi, subscribeFitUi } from './fit-ui';
+import { useLayoutEffect, type ReactNode } from 'react';
+import { withBase } from '../../lib/base-path';
+import { applyFitUi, fitUiForPath, readFitUi, subscribeFitUi } from './fit-ui';
 
 /** "/" and "" both mean the site root; a trailing slash never matters. */
 function samePath(path: string, pathname: string | null): boolean {
@@ -27,17 +28,22 @@ function RouterLink({ href, ref, ...rest }: LinkComponentProps) {
   const hash = href.indexOf('#');
   if (hash >= 0 && !href.slice(0, hash).includes('?')) {
     if (samePath(href.slice(0, hash), pathname))
-      return <a href={href} ref={ref} {...rest} />;
+      return <a href={withBase(href)} ref={ref} {...rest} />;
   }
   return <NextLink href={href} ref={ref} {...rest} />;
 }
 
-/** Keeps the UI fit in sync with other tabs (the boot script covers first paint). */
+/**
+ * Keeps the UI fit in sync with other tabs and with client-side navigation (the
+ * boot script covers first paint). It runs before paint, so moving from Tune to
+ * the home page never shows the home page at Tune's text size.
+ */
 function FitUiSync() {
-  useEffect(() => {
-    applyFitUi(readFitUi());
+  const pathname = usePathname();
+  useLayoutEffect(() => {
+    applyFitUi(fitUiForPath(readFitUi(), pathname ?? '/'));
     return subscribeFitUi(() => {});
-  }, []);
+  }, [pathname]);
   return null;
 }
 

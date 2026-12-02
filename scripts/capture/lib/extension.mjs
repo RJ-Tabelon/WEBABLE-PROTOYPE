@@ -9,7 +9,7 @@ import { startFixtureServer } from './services.mjs';
 
 /**
  * The extension: the e2e build loaded unpacked into a persistent Chrome
- * profile exactly as apps/extension/tests/e2e/extension.ts does, driven with
+ * profile exactly as apps/extension-v1/tests/e2e/extension.ts does, driven with
  * the same test-only worker messages (e2e:seed, e2e:state) and the popup
  * opened as a page for a tab (popup.html?tab=<id>). The engine fixtures are
  * served on 127.0.0.1:4173 (the e2e build's only host access) and, for "as

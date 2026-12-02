@@ -14,6 +14,7 @@ export default tseslint.config(
       '**/playwright-report/**',
       '**/test-results/**',
       '**/.next*/**',
+      'apps/web/out/**',
       '**/next-env.d.ts',
       'supabase/functions/**',
       'supabase/.temp/**',
@@ -65,8 +66,8 @@ export default tseslint.config(
     // schemas (docs/10 §9). Validation happens in the service worker; types
     // may still be imported.
     files: [
-      'apps/extension/lib/engine/**/*.ts',
-      'apps/extension/entrypoints/*.content.ts',
+      'apps/extension-v1/lib/engine/**/*.ts',
+      'apps/extension-v1/entrypoints/*.content.ts',
     ],
     rules: {
       '@typescript-eslint/no-restricted-imports': [
@@ -87,6 +88,67 @@ export default tseslint.config(
               message: 'Wire schemas use zod; validate in the service worker.',
             },
           ],
+        },
+      ],
+    },
+  },
+  {
+    // The Gator Hack engine, its extension, server and scripts (the engine of
+    // record since Nov 2026). Extension APIs are globals there, and TypeScript
+    // already checks names, so no-undef only adds false alarms in .ts files.
+    files: [
+      'packages/engine/**/*.{ts,tsx,js,mjs}',
+      'apps/extension/**/*.{ts,tsx,js,mjs}',
+      'apps/server/**/*.{ts,tsx,js,mjs}',
+      'scripts/engine/**/*.{ts,tsx,js,mjs}',
+    ],
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.webextensions },
+    },
+  },
+  {
+    files: [
+      'packages/engine/**/*.{ts,tsx}',
+      'apps/extension/**/*.{ts,tsx}',
+      'apps/server/**/*.{ts,tsx}',
+      'scripts/engine/**/*.{ts,tsx}',
+    ],
+    rules: { 'no-undef': 'off' },
+  },
+  {
+    // These copied Preact files contain suppression comments for a React-only
+    // plugin the workspace does not use. Keep source files intact, and lint
+    // them with this workspace's configured rules instead of inline directives.
+    files: [
+      'apps/extension/src/ui/calm/CalmView.tsx',
+      'apps/extension/src/ui/lens/Lens.tsx',
+      'apps/extension/src/ui/lens/today.ts',
+      'apps/extension/src/ui/offers/Note.tsx',
+    ],
+    linterOptions: { noInlineConfig: true },
+  },
+  {
+    // Deliberate in the ported code: \x00 sentinels and no-break spaces in
+    // regexes, escaped brackets, empty catches in probes. Unused names are
+    // reported but left as written.
+    files: [
+      'packages/engine/**/*.{ts,tsx,js,mjs}',
+      'apps/extension/**/*.{ts,tsx,js,mjs}',
+      'apps/server/**/*.{ts,tsx,js,mjs}',
+      'scripts/engine/**/*.{ts,tsx,js,mjs}',
+    ],
+    rules: {
+      'no-control-regex': 'off',
+      'no-irregular-whitespace': 'off',
+      'no-useless-escape': 'off',
+      'no-empty': ['error', { allowEmptyCatch: true }],
+      'prefer-const': 'warn',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
         },
       ],
     },

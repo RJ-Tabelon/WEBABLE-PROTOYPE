@@ -122,7 +122,7 @@ export function SiteHeader({ signedIn = false }: SiteHeaderProps) {
         placement="full"
         title="Menu"
         hideTitle
-        headerStart={<Wordmark withMark={false} />}
+        headerStart={<Wordmark />}
         footer={
           <Button
             href={primary.href}

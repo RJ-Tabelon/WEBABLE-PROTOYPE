@@ -9,8 +9,13 @@ import './globals.css';
 
 import { Button, IndexRule, Wordmark } from '@webable/ui';
 import { useEffect } from 'react';
-import { applyFitUi, readFitUi } from '../components/shell/fit-ui';
+import {
+  applyFitUi,
+  fitUiForPath,
+  readFitUi,
+} from '../components/shell/fit-ui';
 import { applyTheme, readTheme } from '../components/shell/theme';
+import { stripBase } from '../lib/base-path';
 
 /** Last-resort boundary: replaces the root layout, so it renders its own document. */
 export default function GlobalError({
@@ -23,7 +28,7 @@ export default function GlobalError({
   // This document replaces the root layout, so re-apply the person's theme and fit here.
   useEffect(() => {
     applyTheme(readTheme());
-    applyFitUi(readFitUi());
+    applyFitUi(fitUiForPath(readFitUi(), stripBase(window.location.pathname)));
   }, []);
 
   return (

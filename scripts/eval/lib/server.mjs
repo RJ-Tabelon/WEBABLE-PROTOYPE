@@ -7,7 +7,7 @@ import { V2_FIXTURES } from './paths.mjs';
 /**
  * A tiny static server for the local fixtures (the Gmail-like inbox and the
  * feed): Gmail itself needs a login, and the evaluation never logs in.
- * Serves apps/extension/tests/v2/fixtures on 127.0.0.1 only.
+ * Serves apps/extension-v1/tests/v2/fixtures on 127.0.0.1 only.
  */
 
 const TYPES = {

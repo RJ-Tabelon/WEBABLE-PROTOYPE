@@ -86,9 +86,7 @@ export function Intro({
             ? 'Let’s check your fit again.'
             : 'Let’s fit WebAble to you.'}
         </TaskHeading>
-        <p className="tn-lead">
-          There&rsquo;s no passing or failing. Skip any part.
-        </p>
+        <p className="tn-lead">There’s no passing or failing. Skip any part.</p>
         {handheld ? (
           <p className="tn-meta">
             WebAble runs in Chrome on a computer. Tune there for a fit that

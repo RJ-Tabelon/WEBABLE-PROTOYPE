@@ -1,5 +1,7 @@
 import '../../components/site/sample/sample.css';
 import '../../components/site/site.css';
+import '../../components/site/marketing.css';
+import '../../components/site/hero/hero.css';
 
 import type { ReactNode } from 'react';
 import { SiteShell } from '../../components/shell/SiteShell';

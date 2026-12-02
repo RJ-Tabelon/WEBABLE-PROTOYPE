@@ -20,7 +20,7 @@ A full run builds the web app and the extension, then takes about 10 minutes.
 | `--only <groups>`        | all              | Comma list: `site, auth, tune, app, extension, gallery`.    |
 | `--skip-build`           | off              | Reuse `apps/web/.next-capture` and the e2e extension build. |
 | `--skip-web-build`       | off              | Reuse `apps/web/.next-capture` only.                        |
-| `--skip-extension-build` | off              | Reuse `apps/extension/.output/chrome-mv3-e2e` only.         |
+| `--skip-extension-build` | off              | Reuse `apps/extension-v1/.output/chrome-mv3-e2e` only.      |
 | `--port <n>`             | 3200             | Web app port (`CAPTURE_WEB_PORT`).                          |
 | `--stub-port <n>`        | 54390            | Local Supabase stand-in port.                               |
 | `PW_CHANNEL=chromium`    | installed Chrome | Use Playwright's bundled Chromium.                          |
@@ -45,10 +45,10 @@ fresh build every run.
   connected, connected but not on all sites, connected as someone else).
 - **Extension**: `wxt build --mode e2e`, loaded unpacked into a persistent Chrome
   profile and driven with the e2e test messages, as
-  `apps/extension/tests/e2e/extension.ts` does. The engine fixtures are served on
+  `apps/extension-v1/tests/e2e/extension.ts` does. The engine fixtures are served on
   127.0.0.1:4173 (the e2e build's host access) and 127.0.0.1:4180 (no access:
   "as the site made it" and "needs site access"). Page analysis answers come from
-  the decide stand-in in `apps/extension/tests/e2e/supabase-stub.ts` (port 4175).
+  the decide stand-in in `apps/extension-v1/tests/e2e/supabase-stub.ts` (port 4175).
 - **Fits and seeds**: `lib/fixtures.ts` re-exports the e2e helpers
   (`measuredFit`, `THIS_WEEK`, `strongReaderProfile`, `focusProfile`, the fake
   extension) and is bundled with esbuild at run time, so the harness adds no

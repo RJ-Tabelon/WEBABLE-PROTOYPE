@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Checks the production extension build (apps/extension/.output/chrome-mv3)
+// Checks the production extension build (apps/extension-v1/.output/chrome-mv3)
 // against the permission model in docs/08-System-Architecture.md section 8:
 //
 //   - Manifest V3.
-//   - Required permissions exactly as declared in apps/extension/wxt.config.ts.
+//   - Required permissions exactly as declared in apps/extension-v1/wxt.config.ts.
 //   - Broad site access is optional only: optional_host_permissions is exactly
 //     ['<all_urls>'], and there are no required host permissions or static
 //     content scripts (the engine is registered at runtime after a click).
@@ -29,7 +29,7 @@
 //     them on purpose; this check is for production builds only.
 //   - Test-only hooks from the e2e build are not reachable.
 //
-// Usage: pnpm --filter @webable/extension build && node scripts/check-extension-package.mjs
+// Usage: pnpm --filter @webable/extension-v1 build && node scripts/check-extension-package.mjs
 
 import { access, readFile, stat } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -38,9 +38,9 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const extensionDirectory = resolve(
   root,
-  process.argv[2] ?? 'apps/extension/.output/chrome-mv3',
+  process.argv[2] ?? 'apps/extension-v1/.output/chrome-mv3',
 );
-const configPath = resolve(root, 'apps/extension/wxt.config.ts');
+const configPath = resolve(root, 'apps/extension-v1/wxt.config.ts');
 
 /** localhost, 127.0.0.0/8, [::1] and *.localhost hosts in a match pattern. */
 const LOOPBACK =
@@ -195,7 +195,7 @@ try {
 if (problems.length > 0) {
   console.error(
     'Extension package check failed. Build with the production web origins first: ' +
-      'WXT_WEB_ORIGINS=https://<web origin>/* pnpm --filter @webable/extension build',
+      'WXT_WEB_ORIGINS=https://<web origin>/* pnpm --filter @webable/extension-v1 build',
   );
   for (const problem of problems) console.error(`  - ${problem}`);
   process.exitCode = 1;

@@ -2,16 +2,22 @@ import { execFileSync } from 'node:child_process';
 import { access } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-// The development build: it carries the fixed dev id the local web app talks to,
-// and trusts the local web origins. Release builds come from "pnpm extension:release".
-const extensionDirectory = resolve('apps/extension/.output/chrome-mv3-dev');
+// The extension build to load: it carries the fixed id the local web app talks to
+// (bbnblnlbgcccbbbbihngngbecbobedie) and trusts the local web origins.
+// `--v1` points at the older v1 development build instead.
+const v1 = process.argv.includes('--v1');
+const extensionDirectory = resolve(
+  v1
+    ? 'apps/extension-v1/.output/chrome-mv3-dev'
+    : 'apps/extension/.output/chrome-mv3',
+);
 const shouldOpen = process.argv.includes('--open');
 
 try {
   await access(resolve(extensionDirectory, 'manifest.json'));
 } catch {
   console.error(
-    'The development extension has not been built. Run "pnpm extension:enable".',
+    `The extension has not been built. Run "pnpm ${v1 ? 'extension-v1:enable' : 'extension:enable'}".`,
   );
   process.exit(1);
 }

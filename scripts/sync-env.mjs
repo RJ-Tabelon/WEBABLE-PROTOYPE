@@ -1,5 +1,5 @@
 // Writes per-app env files from the root .env so secrets live in one place.
-// Only public values (URL, publishable/anon key, origins, extension id) are copied.
+// Public values go to both apps. Research settings and its database URL go ONLY to the web server.
 import { readFile, writeFile } from 'node:fs/promises';
 import { parse } from 'dotenv';
 
@@ -47,15 +47,20 @@ await writeFile(
   ].join('\n'),
 );
 
-await writeFile(
-  new URL('../apps/extension/.env.local', import.meta.url),
-  [
-    `WXT_SUPABASE_URL=${url}`,
-    `WXT_SUPABASE_PUBLISHABLE_KEY=${key}`,
-    `WXT_WEB_ORIGIN=${webOrigin}`,
-    `WXT_WEB_ORIGINS=${[...new Set(webOrigins)].join(',')}`,
-    '',
-  ].join('\n'),
-);
+// The extension (apps/extension) and the older v1 build read the same public values.
+const extensionEnv = [
+  `WXT_SUPABASE_URL=${url}`,
+  `WXT_SUPABASE_PUBLISHABLE_KEY=${key}`,
+  `WXT_WEB_ORIGIN=${webOrigin}`,
+  `WXT_WEB_ORIGINS=${[...new Set(webOrigins)].join(',')}`,
+  '',
+].join('\n');
+for (const app of ['extension', 'extension-v1'])
+  await writeFile(
+    new URL(`../apps/${app}/.env.local`, import.meta.url),
+    extensionEnv,
+  );
 
-console.log('Wrote apps/web/.env.local and apps/extension/.env.local');
+console.log(
+  'Wrote apps/web/.env.local, apps/extension/.env.local and apps/extension-v1/.env.local',
+);

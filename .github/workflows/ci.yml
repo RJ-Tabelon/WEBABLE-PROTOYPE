@@ -23,9 +23,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm env:sync
         env:
-          SUPABASE_URL: https://example.supabase.co
-          SUPABASE_PUBLISHABLE_KEY: ci-placeholder
-          CONTACT_EMAIL: ci@example.com
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
       - run: pnpm check
       - run: pnpm --filter @webable/web build
 
@@ -42,8 +42,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @webable/extension exec playwright install --with-deps chromium
-      - run: pnpm --filter @webable/extension exec playwright test --project=engine --project=v2
+      - run: pnpm --filter @webable/extension-v1 exec playwright install --with-deps chromium
+      - run: pnpm --filter @webable/extension-v1 exec playwright test --project=engine --project=v2
         env:
           PW_CHANNEL: chromium
 

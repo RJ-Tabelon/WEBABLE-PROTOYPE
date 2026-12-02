@@ -137,10 +137,10 @@
 
 /* Below 30em buttons run full width (§7.1); the text link keeps the text edge. */
 @container ws (max-width: 29.99em) {
-  :is(.ws-hero__actions, .ws-get__actions, .ws-cta__actions) {
+  :is(.ws-hero__actions, .ws-cta__actions) {
     justify-self: stretch;
   }
-  :is(.ws-hero__actions, .ws-get__actions, .ws-cta__actions) > .wa-btn {
+  :is(.ws-hero__actions, .ws-cta__actions) > .wa-btn {
     inline-size: 100%;
   }
 }
@@ -462,157 +462,6 @@
 }
 
 /* =========================================================================
-   Checked before it stays
-   ========================================================================= */
-
-.ws-verify {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-12);
-}
-
-@container ws (min-width: 64em) {
-  .ws-verify {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: start;
-    gap: var(--space-16);
-  }
-}
-
-.ws-tiles {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8) var(--space-6);
-  margin: 0;
-}
-
-@container ws (min-width: 40em) {
-  .ws-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* A tile is its caption and the card; the tried card's overlap label hangs below. */
-.ws-tile {
-  display: grid;
-  align-content: start;
-  gap: var(--space-3);
-  margin: 0;
-  padding-block-end: var(--space-8);
-}
-
-.ws-tile__caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 var(--space-3);
-  max-inline-size: 17.5rem;
-  color: var(--ink-2);
-  font-size: var(--text-meta);
-  line-height: var(--leading-meta);
-  letter-spacing: var(--track-meta);
-}
-
-.ws-tile__caption strong {
-  color: var(--ink);
-  font-weight: var(--weight-medium);
-}
-
-.ws-tile__change {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 0 var(--space-2);
-}
-
-.ws-tile__value {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  font-weight: var(--weight-mono);
-}
-
-.ws-tile__arrow {
-  inline-size: 0.8em;
-  block-size: 0.5333em;
-  overflow: visible;
-}
-
-/* The verifier log: one row per check. */
-.ws-checks {
-  margin: 0;
-  padding: 0;
-  border-block-start: var(--bw-hair) solid var(--line);
-}
-
-.ws-checks > li {
-  display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  min-block-size: var(--control-md);
-  border-block-end: var(--bw-hair) solid var(--line);
-  font-size: var(--text-ui);
-  line-height: var(--leading-ui);
-}
-
-.ws-checks__glyph {
-  color: var(--ink-2);
-}
-
-.ws-checks__result {
-  color: var(--ink-2);
-  font-size: var(--text-meta);
-  letter-spacing: var(--track-meta);
-}
-
-.ws-checks > li[data-found] .ws-checks__name,
-.ws-checks > li[data-found] .ws-checks__result {
-  color: var(--ink);
-  font-weight: var(--weight-medium);
-}
-
-.ws-checks__head {
-  margin-block-end: var(--space-3);
-  color: var(--ink-2);
-  font-size: var(--text-meta);
-  font-weight: var(--weight-medium);
-  line-height: var(--leading-meta);
-  letter-spacing: var(--track-meta);
-}
-
-/* The neutral "undone" row (design-final §10.2): never an alarm. */
-.ws-undone {
-  display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr);
-  gap: var(--space-1) var(--space-3);
-  margin-block-start: var(--space-8);
-}
-
-.ws-undone__glyph {
-  grid-row: span 2;
-  margin-block-start: 0.15rem;
-  color: var(--ink-2);
-}
-
-.ws-undone__title {
-  font-size: var(--text-ui);
-  font-weight: var(--weight-medium);
-  line-height: var(--leading-label);
-}
-
-.ws-undone__text {
-  color: var(--ink-2);
-  font-size: var(--text-meta);
-  line-height: var(--leading-meta);
-  letter-spacing: var(--track-meta);
-}
-
-/* =========================================================================
    Privacy in plain nouns
    ========================================================================= */
 
@@ -784,97 +633,6 @@
 
 .ws-cta__actions {
   margin-block-start: var(--space-8);
-}
-
-/* =========================================================================
-   /get: the install path
-   ========================================================================= */
-
-.ws-get {
-  padding-block: var(--space-12) var(--section-y);
-}
-
-@container ws (min-width: 64em) {
-  .ws-get {
-    padding-block-start: var(--space-20);
-  }
-}
-
-.ws-get__head {
-  display: grid;
-  justify-items: start;
-}
-
-.ws-get__title {
-  max-inline-size: 16em;
-  font-size: var(--text-h1);
-  line-height: var(--leading-h1);
-  letter-spacing: var(--track-h1);
-}
-
-.ws-get__deck {
-  max-inline-size: var(--w-prose);
-  margin-block-start: var(--space-4);
-  color: var(--ink-2);
-  font-size: var(--text-lead);
-  line-height: var(--leading-lead);
-}
-
-.ws-get__actions {
-  margin-block-start: var(--space-8);
-}
-
-/* Three hairline rows: a Mono numeral, the step, and (last) a link to Tune. */
-.ws-get__steps {
-  max-inline-size: 40rem;
-  margin: var(--space-16) 0 0;
-  padding: 0;
-  border-block-start: var(--bw-hair) solid var(--line);
-}
-
-.ws-get__step {
-  display: grid;
-  grid-template-columns: var(--space-8) minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-4);
-  min-block-size: var(--row-min);
-  padding-block: var(--space-3);
-  border-block-end: var(--bw-hair) solid var(--line);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-
-.ws-get__num {
-  color: var(--ink-2);
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  font-weight: var(--weight-mono);
-  line-height: var(--leading-mono);
-}
-
-.ws-get__note {
-  color: var(--ink-2);
-}
-
-.ws-get__link {
-  justify-self: end;
-  font-size: var(--text-ui);
-}
-
-/* Below 30em the link drops under its step, on the step's text edge. */
-@container ws (max-width: 29.99em) {
-  .ws-get__link {
-    grid-column: 2;
-    justify-self: start;
-  }
-}
-
-.ws-get__meta {
-  margin-block-start: var(--space-6);
-  color: var(--ink-2);
-  font-size: var(--text-meta);
-  line-height: var(--leading-meta);
-  letter-spacing: var(--track-meta);
 }
 
 /* =========================================================================
@@ -1155,12 +913,26 @@
 /* Where there is room, the evidence column stays narrow and what WebAble does
    takes half; on a small screen the columns size to their words. */
 @container ws (min-width: 48em) {
-  .ws-table thead th:nth-child(2) {
+  .ws-table--changes thead th:nth-child(2) {
     inline-size: 7.5rem;
   }
-  .ws-table thead th:nth-child(3) {
+  .ws-table--changes thead th:nth-child(3) {
     inline-size: 50%;
   }
+  .ws-table--study thead th:first-child {
+    inline-size: 40%;
+  }
+}
+
+/* The study: figures line up digit for digit; the change column reads first. */
+.ws-table--study {
+  margin-block-end: var(--space-6);
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-table--study tbody td:last-child {
+  color: var(--ink);
+  font-weight: var(--weight-medium);
 }
 
 .ws-table :is(th, td) {
@@ -1331,8 +1103,7 @@
     forced-color-adjust: auto;
   }
   .ws-frame,
-  .ws-fit__frame,
-  .ws-card {
+  .ws-fit__frame {
     border: 1px solid CanvasText;
   }
   .ws-step::before {

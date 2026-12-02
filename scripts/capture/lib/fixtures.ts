@@ -18,7 +18,7 @@ import { measuredFit } from '../../../apps/web/e2e/support/fit';
 import {
   fakeSession,
   startDecideStub,
-} from '../../../apps/extension/tests/e2e/supabase-stub';
+} from '../../../apps/extension-v1/tests/e2e/supabase-stub';
 import {
   focusProfile,
   strongReaderProfile,

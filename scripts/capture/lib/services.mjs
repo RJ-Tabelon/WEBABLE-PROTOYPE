@@ -128,7 +128,7 @@ export async function buildExtension() {
 }
 
 /**
- * The engine fixture server (apps/extension/tests/engine/fixture-server.mjs) on
+ * The engine fixture server (apps/extension-v1/tests/engine/fixture-server.mjs) on
  * a port. 4173 is the e2e build's host access; any other port is a page the
  * extension has no access to.
  */

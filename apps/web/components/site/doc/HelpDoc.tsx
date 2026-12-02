@@ -118,7 +118,7 @@ export function HelpDoc() {
       <DocSection
         id="changes"
         title="What WebAble changes"
-        deck="Only changes from this reviewed list, each within a fixed range. WebAble never rewrites page text."
+        deck="Changes from this reviewed list, each within a fixed range. On pages for reading, WebAble can also put paragraphs in plainer words. Each one is marked, and a click shows the page’s own words."
       >
         <dl className="ws-facts">
           {OP_IDS.map((id) => (

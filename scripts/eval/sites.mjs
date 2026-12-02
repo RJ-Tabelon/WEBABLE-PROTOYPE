@@ -4,7 +4,7 @@
  * The real-site corpus (docs/10 §10): one page per entry, loaded signed out.
  * `smoke` marks the four pages where the interaction smoke test runs (real
  * mouse and keyboard input in the heuristic Fit view). `local` pages are
- * served from apps/extension/tests/v2/fixtures by the runner's own server:
+ * served from apps/extension-v1/tests/v2/fixtures by the runner's own server:
  * Gmail needs a login, and the evaluation never logs in to anything.
  *
  * `resolve(page)` picks the page to evaluate at run time (an article from a

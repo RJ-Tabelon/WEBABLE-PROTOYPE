@@ -3,14 +3,14 @@
 WebAble is tested at six levels. Each one protects a different promise. A real-site
 evaluation (below) measures v2 on live pages; it is not a test and never runs in CI.
 
-| Level          | Command                                                                  | What it protects                                                                                                                                                                                                       |
-| -------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit           | `pnpm test`                                                              | Calibration math, fit derivation, policy invariants, learners, the question catalog, templates, components, data-layer validation                                                                                      |
-| Database       | `pnpm db:test`                                                           | Row Level Security on every table, SQL functions, size limits, grants, the `ai_layout` consent and `consume_compose_quota`. Each test runs in a transaction that is rolled back                                        |
-| Edge Functions | `pnpm test:functions`                                                    | `decide`, `extension-link`, `ingest`, `compose` and the local dev planner: auth, CORS, consent, quota, vocabulary and record-word re-validation, the kill switch, degraded responses                                   |
-| Engine         | `pnpm --filter @webable/extension exec playwright test --project=engine` | Every adaptation applies, verifies and removes cleanly on fixture pages; the clipping trap rolls back; Tailor keeps size order on the cards fixture; nothing leaks; ARIA and focus order are unchanged                 |
-| v2             | `pnpm --filter @webable/extension exec playwright test --project=v2`     | The skeleton reader, layout features, Fit view rendering and health, proxies, the input firewall, site popups and Gmail-style routes on fixture pages                                                                  |
-| End to end     | `pnpm test:e2e`                                                          | Every Playwright project above, then the real extension in Chrome (popup states, undo, pause, offers, page analysis against a local stub) and the web app (auth, Your fit, Changes, Sites, Privacy, Settings, Connect) |
+| Level          | Command                                                                     | What it protects                                                                                                                                                                                                       |
+| -------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit           | `pnpm test`                                                                 | Calibration math, fit derivation, policy invariants, learners, the question catalog, templates, components, data-layer validation                                                                                      |
+| Database       | `pnpm db:test`                                                              | Row Level Security on every table, SQL functions, size limits, grants, the `ai_layout` consent and `consume_compose_quota`. Each test runs in a transaction that is rolled back                                        |
+| Edge Functions | `pnpm test:functions`                                                       | `decide`, `extension-link`, `ingest`, `compose` and the local dev planner: auth, CORS, consent, quota, vocabulary and record-word re-validation, the kill switch, degraded responses                                   |
+| Engine         | `pnpm --filter @webable/extension-v1 exec playwright test --project=engine` | Every adaptation applies, verifies and removes cleanly on fixture pages; the clipping trap rolls back; Tailor keeps size order on the cards fixture; nothing leaks; ARIA and focus order are unchanged                 |
+| v2             | `pnpm --filter @webable/extension-v1 exec playwright test --project=v2`     | The skeleton reader, layout features, Fit view rendering and health, proxies, the input firewall, site popups and Gmail-style routes on fixture pages                                                                  |
+| End to end     | `pnpm test:e2e`                                                             | Every Playwright project above, then the real extension in Chrome (popup states, undo, pause, offers, page analysis against a local stub) and the web app (auth, Your fit, Changes, Sites, Privacy, Settings, Connect) |
 
 `pnpm check` runs formatting, lint, typecheck, unit, Edge Function, bundle-drift, contrast and
 extension-package checks together. CI runs it on every pull request.
@@ -20,7 +20,7 @@ extension-package checks together. CI runs it on every pull request.
 ```sh
 pnpm install
 pnpm env:sync
-pnpm --filter @webable/extension exec playwright install chromium   # only if not using installed Chrome
+pnpm --filter @webable/extension-v1 exec playwright install chromium   # only if not using installed Chrome
 node scripts/create-test-user.mjs                                   # local test account for signed-in tests
 ```
 
@@ -29,13 +29,37 @@ to use Playwright's bundled browser instead.
 
 ## The extension by hand
 
-1. `pnpm extension:enable`, then **Load unpacked** with `apps/extension/.output/chrome-mv3-dev`.
-2. The welcome page opens. Allow WebAble on all sites, or skip and use the toolbar button on
-   one site at a time.
-3. Run the web app (`pnpm dev`), sign in, finish Tune, and open `/connect` to link the extension.
-4. Visit a busy article or store page. Open the popup: check the state line, the list of
-   changes with their before and after values, Undo on each row, and Pause on this site.
-5. Open **What was sent** after a page analysis to see the exact payload.
+1. `pnpm env:sync` once, then `pnpm extension:enable`, then **Load unpacked** with
+   `apps/extension/.output/chrome-mv3`. It has the fixed id `bbnblnlbgcccbbbbihngngbecbobedie`
+   that the web app talks to. Remove the old v1 development build first: both use that id.
+2. Run the web app (`pnpm dev`) and engine server (`pnpm dev:server`). Open `/tune` in Chrome.
+   It displays the original Gatorhack extension onboarding, with reading, pointing, finding
+   on Wikipedia/CNN/Allrecipes, AI context and Results. Settings and evidence save directly
+   to extension storage, without signing in. The toolbar's Your settings opens those same results.
+3. Visit a busy article page. Open the WebAble button for the original Gatorhack panel, Lens
+   and Calm view, and the toolbar popup for Pause on this site. Confirm Original page restores
+   the page. `/connect` remains available for the website's account connection.
+
+The current engine's checks:
+
+```sh
+pnpm engine:check-source  # frozen Gatorhack baseline + documented adaptations
+pnpm --filter @webable/engine --filter @webable/extension --filter @webable/server test
+pnpm engine:verify-news   # offline news regression; no API server or paid calls
+pnpm engine:verify-presentation # article conservation, live updates, actions, SPA, zoom and media
+pnpm engine:verify        # /tune -> task tabs -> saved fit -> popup -> engine -> Calm/Original
+```
+
+The two offline news/presentation checks use disposable Chrome profiles with their API
+server set to an unused loopback port. They require no API key or running server.
+The presentation suite can optionally spot-check explicit real sites with
+`VERIFY_LIVE_SITES=https://www.cnn.com/ pnpm engine:verify-presentation`; its API remains blocked.
+
+The onboarding browser check uses a disposable Chrome profile. Finding visits the original three URLs
+with deterministic link fixtures, and measures actual browser clicks through the original
+extension task runner. Adaptation runs against the original server's Alderra demo. Screenshots
+and `result.json` are written below the system temporary directory (or `VERIFY_OUTPUT`).
+The old website Tune browser suite was removed with its unused flow entrypoint.
 
 Manifest, service-worker and content-script changes need an extension reload in
 `chrome://extensions`, and content-script changes also need a page refresh.
@@ -45,10 +69,10 @@ Manifest, service-worker and content-script changes need an extension reload in
 ### The `v2` Playwright project
 
 ```sh
-pnpm --filter @webable/extension exec playwright test --project=v2 [file] [-g pattern]
+pnpm --filter @webable/extension-v1 exec playwright test --project=v2 [file] [-g pattern]
 ```
 
-- Specs are `apps/extension/tests/v2/*.spec.ts`: skeleton, layout features, Fit view rendering and health, proxies,
+- Specs are `apps/extension-v1/tests/v2/*.spec.ts`: skeleton, layout features, Fit view rendering and health, proxies,
   the input firewall and site popups, Gmail-style routes, the content adapter, and a harness smoke test.
 - Each `tests/v2/entries/<name>.ts` is bundled automatically by the shared global setup (esbuild IIFE into
   `node_modules/.cache/webable-v2/`) and served at `/__v2/<name>.js`. A new entry needs no registration; keep one

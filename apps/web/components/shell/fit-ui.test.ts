@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   FIT_UI_BOOT_SCRIPT,
   FIT_UI_STORAGE_KEY,
   applyFitUi,
   clearFitUi,
+  fitUiForPath,
+  fitUiSizesApply,
   normalizeFitUi,
   readFitUi,
   writeFitUi,
@@ -26,6 +28,8 @@ function resetRoot() {
   localStorage.clear();
 }
 
+// Tune wears the fit; the public pages are checked on their own below.
+beforeEach(() => window.history.replaceState(null, '', '/tune'));
 afterEach(resetRoot);
 
 describe('normalizeFitUi', () => {
@@ -92,6 +96,59 @@ describe('writeFitUi / readFitUi / clearFitUi', () => {
     applyFitUi({ v: 1, vars: { '--wa-space-scale': '1.25' } });
     expect(root().style.getPropertyValue('--wa-text-scale')).toBe('');
     expect(root().style.getPropertyValue('--wa-space-scale')).toBe('1.25');
+  });
+});
+
+describe('the public pages keep their designed size', () => {
+  it('knows which pages are public', () => {
+    for (const path of ['/', '/get', '/research/', '/help', '/privacy'])
+      expect(fitUiSizesApply(path)).toBe(false);
+    expect(fitUiSizesApply('/accessibility')).toBe(false);
+    for (const path of ['/tune', '/app/settings', '/sign-in', '/getting'])
+      expect(fitUiSizesApply(path)).toBe(true);
+  });
+
+  it('drops the sizes but keeps motion and contrast', () => {
+    const state = normalizeFitUi({
+      vars: { '--wa-text-scale': 1.75 },
+      motion: 'reduce',
+      contrast: 'more',
+    });
+    expect(fitUiForPath(state, '/')).toEqual({
+      v: 1,
+      vars: {},
+      motion: 'reduce',
+      contrast: 'more',
+    });
+    expect(fitUiForPath(state, '/tune')).toBe(state);
+  });
+
+  it('writeFitUi on a public page stores the fit without resizing the page', () => {
+    window.history.replaceState(null, '', '/');
+    writeFitUi({ vars: { '--wa-text-scale': 1.75 }, motion: 'reduce' });
+    expect(readFitUi()?.vars['--wa-text-scale']).toBe('1.75');
+    expect(root().style.getPropertyValue('--wa-text-scale')).toBe('');
+    expect(root().dataset.waMotion).toBe('reduce');
+  });
+
+  it('the fit boot script leaves the sizes off the public pages', () => {
+    localStorage.setItem(
+      FIT_UI_STORAGE_KEY,
+      JSON.stringify({
+        vars: { '--wa-text-scale': '1.75', '--wa-target-min': '72px' },
+        motion: 'reduce',
+      }),
+    );
+    for (const path of ['/', '/research', '/help/']) {
+      window.history.replaceState(null, '', path);
+      new Function(FIT_UI_BOOT_SCRIPT)();
+      expect(root().style.getPropertyValue('--wa-text-scale')).toBe('');
+      expect(root().style.getPropertyValue('--wa-target-min')).toBe('');
+      expect(root().dataset.waMotion).toBe('reduce');
+    }
+    window.history.replaceState(null, '', '/app');
+    new Function(FIT_UI_BOOT_SCRIPT)();
+    expect(root().style.getPropertyValue('--wa-text-scale')).toBe('1.75');
   });
 });
 

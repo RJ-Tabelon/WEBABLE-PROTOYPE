@@ -50,7 +50,7 @@ if (values.help) {
   --only <groups>          Comma list of: ${GROUPS.join(', ')}
   --skip-build             Reuse the existing web and extension builds
   --skip-web-build         Reuse apps/web/.next-capture
-  --skip-extension-build   Reuse apps/extension/.output/chrome-mv3-e2e
+  --skip-extension-build   Reuse apps/extension-v1/.output/chrome-mv3-e2e
   --port <n>               Web port (CAPTURE_WEB_PORT, default 3200)
   --stub-port <n>          Local Supabase stub port (default 54390)
   PW_CHANNEL=chromium      Playwright's Chromium instead of installed Chrome`);

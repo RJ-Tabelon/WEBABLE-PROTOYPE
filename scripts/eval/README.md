@@ -12,7 +12,7 @@ node scripts/eval/report.mjs eval-output/<run>  # re-render a run's report
 node scripts/eval/bench.mjs [--frozen eval-output/<run>/frozen] [--runs 2]
 ```
 
-Needs the installed Google Chrome (Playwright from `apps/extension`) and, for
+Needs the installed Google Chrome (Playwright from `apps/extension-v1`) and, for
 the planner, `OPENAI_API_KEY` in the repo's `.env`. The key is read at call
 time, sent only in the Authorization header, and never printed or written.
 Spend is tracked in `eval-output/openai-ledger.json`; calls stop at the budget
@@ -30,7 +30,7 @@ For every page in `sites.mjs` (signed out, 1440×900, en-US):
    wall are recorded as `blocked` and skipped.
 2. The bundles go in as the extension's scripts would: the input firewall in a
    CDP isolated world and the key bridge in the MAIN world, both at
-   document_start; `apps/extension/tests/eval/entry.ts` in the same isolated
+   document_start; `apps/extension-v1/tests/eval/entry.ts` in the same isolated
    world after load. No `bypassCSP`.
 3. Per persona (`personas.mjs`, valid `FitProfile`s):
    - **Read**: `Engine.extract` (PageSignals with layout) and core `triage`,
@@ -74,14 +74,14 @@ skeleton with a selector per node.
 
 ## Files
 
-| File                         | What                                                                   |
-| ---------------------------- | ---------------------------------------------------------------------- |
-| `run.mjs`                    | the runner                                                             |
-| `sites.mjs`                  | corpus                                                                 |
-| `personas.mjs`               | personas and the triage sweep profile                                  |
-| `openai.mjs`                 | Responses API client (streaming) and spend ledger                      |
-| `report.mjs`                 | report.html and summary.json; gate definitions                         |
-| `bench.mjs`                  | planner re-benchmark on frozen skeletons                               |
-| `answer-key.mjs`             | hand-labelled answer key                                               |
-| `lib/`                       | bundling, browser plumbing, fixture server, planner path, rubric       |
-| `apps/extension/tests/eval/` | in-page bundles (entry, firewall, MAIN world) and the Node core bundle |
+| File                            | What                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------- |
+| `run.mjs`                       | the runner                                                             |
+| `sites.mjs`                     | corpus                                                                 |
+| `personas.mjs`                  | personas and the triage sweep profile                                  |
+| `openai.mjs`                    | Responses API client (streaming) and spend ledger                      |
+| `report.mjs`                    | report.html and summary.json; gate definitions                         |
+| `bench.mjs`                     | planner re-benchmark on frozen skeletons                               |
+| `answer-key.mjs`                | hand-labelled answer key                                               |
+| `lib/`                          | bundling, browser plumbing, fixture server, planner path, rubric       |
+| `apps/extension-v1/tests/eval/` | in-page bundles (entry, firewall, MAIN world) and the Node core bundle |

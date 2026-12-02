@@ -12,6 +12,8 @@
  * variables; pass it straight to `writeFitUi`.
  */
 
+import { BASE_PATH, stripBase } from '../../lib/base-path';
+
 export const FIT_UI_STORAGE_KEY = 'wa-fit-ui';
 const CHANGE_EVENT = 'wa-fit-ui-change';
 
@@ -27,6 +29,43 @@ export type FitUiVar = keyof typeof FIT_UI_BOUNDS;
 export const FIT_UI_VARS = Object.keys(FIT_UI_BOUNDS) as FitUiVar[];
 
 export type FitUiVars = Partial<Record<FitUiVar, string>>;
+
+/**
+ * The public pages keep their designed size for everyone. A fit saved by Tune
+ * sizes Tune, the app and the sign-in pages, never the home page or the pages
+ * beside it, so finishing Tune (or a demo of it) doesn't enlarge the website.
+ * Motion and contrast still apply everywhere.
+ */
+export const FIT_UI_PUBLIC_PATHS = [
+  '/',
+  '/get',
+  '/research',
+  '/help',
+  '/privacy',
+  '/accessibility',
+] as const;
+
+/** Whether the fit's sizes apply on `pathname` (false on the public pages). */
+export function fitUiSizesApply(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  return !FIT_UI_PUBLIC_PATHS.some(
+    (p) => path === p || (p !== '/' && path.startsWith(`${p}/`)),
+  );
+}
+
+/** The state as it applies on `pathname`: the public pages drop the sizes. */
+export function fitUiForPath(
+  state: FitUiState | null,
+  pathname: string,
+): FitUiState | null {
+  if (!state || fitUiSizesApply(pathname)) return state;
+  return { ...state, vars: {} };
+}
+
+/** `fitUiForPath` for the page open in this window. */
+function forThisPage(state: FitUiState | null): FitUiState | null {
+  return fitUiForPath(state, stripBase(window.location.pathname));
+}
 
 export interface FitUiState {
   v: 1;
@@ -119,7 +158,7 @@ export function writeFitUi(input: FitUiInput): FitUiState {
   } catch {
     // Storage unavailable: the fit still applies to this page.
   }
-  applyFitUi(state);
+  applyFitUi(forThisPage(state));
   window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: state }));
   return state;
 }
@@ -144,7 +183,7 @@ export function subscribeFitUi(
   const onStorage = (event: StorageEvent) => {
     if (event.key !== null && event.key !== FIT_UI_STORAGE_KEY) return;
     const state = readFitUi();
-    applyFitUi(state);
+    applyFitUi(forThisPage(state));
     onChange(state);
   };
   const onLocal = (event: Event) =>
@@ -158,9 +197,12 @@ export function subscribeFitUi(
 }
 
 /**
- * Inline, dependency-free version of `applyFitUi(readFitUi())` for the <head>. It
- * mirrors `normalizeFitUi`: known variables only, bounded numbers only.
+ * Inline, dependency-free version of `applyFitUi(fitUiForPath(readFitUi(), path))`
+ * for the <head>. It mirrors `normalizeFitUi`: known variables only, bounded
+ * numbers only, and no sizes on the public pages.
  */
 export const FIT_UI_BOOT_SCRIPT = `(function(){try{var raw=localStorage.getItem('${FIT_UI_STORAGE_KEY}');if(!raw)return;var s=JSON.parse(raw);if(!s||typeof s!=='object')return;var v=s.vars&&typeof s.vars==='object'?s.vars:s;var b=${JSON.stringify(
   FIT_UI_BOUNDS,
-)};var r=document.documentElement;for(var k in b){var x=v[k];var m=typeof x==='number'?[0,String(x),'']:typeof x==='string'?/^\\s*(\\d+(?:\\.\\d+)?)\\s*(px)?\\s*$/.exec(x):null;if(!m)continue;if(m[2]&&b[k].unit!=='px')continue;var n=Number(m[1]);if(!isFinite(n)||n<b[k].min||n>b[k].max)continue;r.style.setProperty(k,(Math.round(n*1000)/1000)+b[k].unit)}if(s.motion==='reduce')r.setAttribute('data-wa-motion','reduce');if(s.contrast==='more'||s.contrast==='standard')r.setAttribute('data-wa-contrast',s.contrast)}catch(e){}})();`;
+)};var r=document.documentElement;var p=location.pathname;var bp=${JSON.stringify(BASE_PATH)};if(bp&&(p===bp||p.indexOf(bp+'/')===0))p=p.slice(bp.length);p=p.replace(/\\/+$/,'')||'/';var u=${JSON.stringify(
+  FIT_UI_PUBLIC_PATHS,
+)};for(var i=0;i<u.length;i++){if(p===u[i]||(u[i]!=='/'&&p.indexOf(u[i]+'/')===0))b={}}for(var k in b){var x=v[k];var m=typeof x==='number'?[0,String(x),'']:typeof x==='string'?/^\\s*(\\d+(?:\\.\\d+)?)\\s*(px)?\\s*$/.exec(x):null;if(!m)continue;if(m[2]&&b[k].unit!=='px')continue;var n=Number(m[1]);if(!isFinite(n)||n<b[k].min||n>b[k].max)continue;r.style.setProperty(k,(Math.round(n*1000)/1000)+b[k].unit)}if(s.motion==='reduce')r.setAttribute('data-wa-motion','reduce');if(s.contrast==='more'||s.contrast==='standard')r.setAttribute('data-wa-contrast',s.contrast)}catch(e){}})();`;

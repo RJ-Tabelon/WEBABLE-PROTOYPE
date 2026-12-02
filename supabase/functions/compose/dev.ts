@@ -18,7 +18,7 @@ import { errorResponse, logEvent } from '../_shared/http.ts';
 import type { PlannerConfig } from './config.ts';
 import { createComposeHandler } from './handler.ts';
 
-/** The unpacked development build's id (apps/extension/wxt.config.ts manifest key). */
+/** The unpacked development build's id (apps/extension-v1/wxt.config.ts manifest key). */
 export const DEV_EXTENSION_ORIGIN =
   'chrome-extension://bbnblnlbgcccbbbbihngngbecbobedie';
 export const DEV_COMPOSE_PORT = 54400;

@@ -26,7 +26,8 @@ only ever sees an outline of interface words and returns fixed choices.
 
 ```text
 apps/web/         Next.js 16: public site, Tune (calibration), the app, extension handoff
-apps/extension/   WXT (MV3): service worker, in-page engine, popup, welcome page
+apps/extension/   WXT (MV3): the extension. Engine, fitting, popup, and the link to the web app (src/account)
+apps/extension-v1/   The previous extension, kept for reference; the web app no longer needs it
 packages/core/    Contracts and pure logic: fit profile, calibration, ops, policy,
                   learners, page-analysis catalog, Jev adapter, templates, DB types
 packages/tokens/  Design tokens and self-hosted fonts (Atkinson Hyperlegible Next/Mono)
@@ -50,12 +51,24 @@ pnpm dev:extension            # extension in a disposable Chrome profile
 ```
 
 To load WebAble in your normal Chrome: `pnpm extension:enable`, then **Load unpacked** with
-`apps/extension/.output/chrome-mv3-dev`. This development build has a fixed id
-(`bbnblnlbgcccbbbbihngngbecbobedie`) and trusts the local web app, so the two can talk.
+`apps/extension/.output/chrome-mv3`. The build has a fixed id (`bbnblnlbgcccbbbbihngngbecbobedie`)
+and trusts the web app origins in `WXT_WEB_ORIGINS` (the local web app when unset), so Tune, `/connect`
+and the account pages can reach it. `/tune` displays the extension's original Gatorhack setup
+page, including the real-website finding tasks, AI context and Results. It saves the native
+fit directly in the extension. Setup requires the extension to be installed. Run
+`pnpm dev:server` for page analysis and AI features; it reads this project's root `.env`.
 
-A release build (`pnpm extension:release`) needs `WXT_WEB_ORIGINS` set to the deployed https
-origin (e.g. `https://webable.app/*`) and `WXT_WEB_ORIGIN`. It never trusts localhost and
-carries no development key; the package check fails the build otherwise.
+The onboarding and engine come from `webable-gatorhack` at `8f25bfe`.
+`pnpm engine:check-source` checks the 319-file baseline and documented news/sizing adaptations;
+`pnpm engine:verify` exercises `/tune`, the task runner, settings, popup and page adaptation
+in a disposable Chrome profile (web app and engine server must be running).
+`pnpm engine:verify-news` checks CSS text sizing and news preservation without API calls.
+`pnpm engine:verify-presentation` checks complete articles, live updates, actions, navigation
+and media recovery without paid calls. See [presentation verification](docs/presentation-hardening-2026-11-18.md).
+See [the restore notes](docs/gatorhack-restore.md) and [news fix notes](docs/news-engine-fix-2026-11-18.md).
+
+A Chrome Web Store build (`pnpm --filter @webable/extension exec wxt build --mode store`) carries no
+development key and needs `WXT_WEB_ORIGINS` set to the deployed https origin (e.g. `https://webable.app/*`).
 
 ### Fit view's local planner
 
@@ -76,6 +89,24 @@ setting is on (see [TESTING.md](TESTING.md)).
 
 ## Commands
 
+### Research sandbox
+
+Hosted preview: [WebAble study](https://webable-study.vercel.app/study?preview=1). The separate Vercel project is `webable-study`; signed mobile installers and participant collection still require configuration.
+
+Open `/study?preview=1` to review the mobile research flow: agreement, companion connection,
+the existing Tune calibration, four activities on live Wikipedia/National Park Service pages,
+and three optional feedback questions. Live activities require the study companion in
+iPhone Safari or Android Firefox. Preview responses stay in this browser. Invited sessions
+use private study storage, frozen fits, resumable checkpoints and coded exports.
+
+See [the implementation and pilot protocol](docs/research/study-sandbox-implementation.md)
+for measurement definitions, server configuration, balanced invitation links, researcher
+exports and the real-device/pilot launch checks. `pnpm study:check-storage` verifies the
+PostgreSQL save path inside a rollback; `pnpm study:invite --help` and
+`pnpm study:export --help` explain the researcher commands.
+
+### Project checks
+
 | Command                                  | What it does                                                                                                                            |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm check`                             | Format, lint, typecheck, unit tests, Edge Function tests, bundle drift check, contrast gate, release extension build and manifest check |
@@ -89,7 +120,7 @@ setting is on (see [TESTING.md](TESTING.md)).
 | `pnpm --filter @webable/tokens contrast` | Verifies every colour pair in both themes                                                                                               |
 | `node scripts/gen-db-types.mjs`          | Regenerates `packages/core/src/db/types.ts` from the live schema                                                                        |
 
-One Playwright project on its own: `pnpm --filter @webable/extension exec playwright test --project=v2`
+One Playwright project on its own: `pnpm --filter @webable/extension-v1 exec playwright test --project=v2`
 (or `engine`, `extension`). [TESTING.md](TESTING.md) has the details.
 
 ## Edge Functions

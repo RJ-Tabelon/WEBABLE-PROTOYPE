@@ -6,6 +6,8 @@ import { HelpDoc } from './doc/HelpDoc';
 import { PrivacyDoc } from './doc/PrivacyDoc';
 import { ResearchDoc } from './doc/ResearchDoc';
 import { GetPage } from './GetPage';
+import { HERO_SITES, isSizeChange } from './hero/captures';
+import { FIT_PEOPLE, isDoneChange } from './home/fits';
 import { HomePage } from './home/HomePage';
 
 /**
@@ -161,7 +163,7 @@ describe('home page', () => {
   it('leads with the hero promise and one call to action', () => {
     expect(html).toMatch(/<h1[^>]*>The web, made to measure\.<\/h1>/);
     expect(text).toContain(
-      'WebAble learns how you read, point and focus, then adjusts each site to fit. You see every change and can undo it.',
+      'WebAble fits every website to the person using it. It learns how you read, point and focus, then adjusts each page to suit you. You see every change and can undo it.',
     );
     const hero = html.slice(0, html.indexOf('aria-labelledby="fits-title"'));
     // The one ink button goes to the install page; Tune is the secondary path.
@@ -180,7 +182,7 @@ describe('home page', () => {
     expect(textOf(cta)).toContain('Start tuning');
   });
 
-  it('shows three fits side by side, with nothing to choose', () => {
+  it('shows one real page fitted for three people, with nothing to choose', () => {
     const fits = html.slice(
       html.indexOf('aria-labelledby="fits-title"'),
       html.indexOf('id="how"'),
@@ -188,29 +190,49 @@ describe('home page', () => {
     expect(fits).not.toMatch(/role="radiogroup"|<select|role="radio"/);
     expect(fits).not.toMatch(/<h3/);
     expect(fits).not.toContain('preset');
-    for (const head of [
-      'Fit from a reading-heavy Tune',
-      'Fit from a pointing-heavy Tune',
-      'Fit from a focus-heavy Tune',
-    ])
-      expect(textOf(fits)).toContain(head);
-    expect(fits.match(/class="ws-sample"/g)).toHaveLength(3);
+    const alts = [...fits.matchAll(/<img [^>]*alt="([^"]+)"/g)].map(
+      (m) => m[1],
+    );
+    expect(alts).toHaveLength(FIT_PEOPLE.length);
+    for (const person of FIT_PEOPLE) {
+      expect(textOf(fits)).toContain(person.struggle);
+      for (const change of person.changes)
+        expect(textOf(fits)).toContain(
+          isDoneChange(change) ? change.said : change.label,
+        );
+    }
+    expect(textOf(fits)).toContain('Real screenshots of WebAble in Chrome');
+    expect(textOf(fits)).toContain('WebAble isn’t affiliated with NPR.');
   });
 
-  it('explains how it works without pictures of controls', () => {
+  it('explains how it works in three numbered steps', () => {
     const how = html.slice(
       html.indexOf('id="how"'),
-      html.indexOf('aria-labelledby="verify-title"'),
+      html.indexOf('id="features"'),
     );
-    expect(textOf(how)).toContain('Three short tasks. Then sites fit you.');
-    expect(how).not.toMatch(/ws-pill|wa-fit-mark|ws-step__visual/);
-    expect(how.match(/class="ws-step"/g)).toHaveLength(3);
+    expect(textOf(how)).toContain(
+      'Set it up once. Every site fits after that.',
+    );
+    expect(how.match(/class="wm-step"/g)).toHaveLength(3);
+    for (const step of ['Tune it to you', 'Browse as usual', 'Keep what helps'])
+      expect(textOf(how)).toContain(step);
+    // Each step's picture is one labelled image, not live controls.
+    expect(how).not.toMatch(/<button|<input|<select/);
+    expect(how.match(/role="img"/g)).toHaveLength(3);
   });
 
-  it('reports every check as clear except the one it found', () => {
-    expect(text).not.toContain('Passed');
-    expect(text.match(/\bClear\b/g)).toHaveLength(6);
-    expect(text.match(/\bFound\b/g)).toHaveLength(1);
+  it('reports the study as one band, linked to how it ran', () => {
+    const study = html.slice(
+      html.indexOf('id="study"'),
+      html.indexOf('id="privacy"'),
+    );
+    const words = textOf(study);
+    expect(words).toContain('We tried WebAble with 25 people aged 50 to 84.');
+    expect(words).toContain('89%');
+    expect(words).toContain('67% on the original pages');
+    expect(words).toContain('How long it took didn’t change reliably.');
+    expect(hrefs(study)).toContain('/research#study');
+    expect(ids(render(<ResearchDoc />)).has('study')).toBe(true);
   });
 
   it('shows part of the payload and links to all of it', () => {
@@ -221,37 +243,61 @@ describe('home page', () => {
     expect(hrefs(html)).toContain('/privacy#what-webable-sends');
   });
 
-  it('describes each sample page for screen readers', () => {
-    const samples = [
-      ...html.matchAll(
-        /class="ws-sample"[^>]*|role="img"[^>]*class="ws-sample"/g,
-      ),
-    ];
-    expect(samples.length).toBeGreaterThan(0);
-    expect(html).toMatch(
-      /role="img" aria-label="The same news page fitted by WebAble\. Changes: text size, 13 to 18 pixels/,
+  it('describes every picture for screen readers', () => {
+    const pictures = [...html.matchAll(/<[a-z]+ [^>]*role="img"[^>]*>/g)].map(
+      (m) => m[0],
     );
+    expect(pictures.length).toBeGreaterThan(4);
+    for (const tag of pictures)
+      expect(tag).toMatch(/aria-label="[^"]{12,}"|aria-labelledby="[^"]+"/);
+    // Screenshots are spoken through their alt text, or hidden while not shown.
+    for (const img of html.match(/<img [^>]*>/g) ?? [])
+      expect(img).toMatch(/alt="[^"]{12,}"|aria-hidden="true"/);
   });
 
-  it('keeps the hero values for narrow screens out of the spoken page', () => {
-    const start = html.indexOf('ws-demo__legend');
+  it('shows real screenshots of a site, as made and as WebAble fits it', () => {
+    const start = html.indexOf('class="wm-show"');
     expect(start).toBeGreaterThan(0);
-    const legend = html.slice(
-      html.lastIndexOf('<ul', start),
-      html.indexOf('</ul>', start),
+    const figure = html.slice(start, html.indexOf('</figure>', start));
+    const words = textOf(figure);
+    const first = HERO_SITES[0]!;
+    // It starts on the first site as the site made it; one picture is spoken.
+    const spoken = [...figure.matchAll(/<img [^>]*alt="([^"]+)"/g)].map(
+      (m) => m[1],
     );
-    expect(legend).toContain('aria-hidden="true"');
-    const words = textOf(legend);
-    for (const label of ['Text size', 'Click targets', 'Moving things'])
-      expect(words).toContain(label);
-    expect(legend.match(/wa-fit-mark__label/g)).toHaveLength(3);
+    expect(spoken).toEqual([first.original.alt.replace(/’/g, '’')]);
+    expect(figure.match(/<img /g)).toHaveLength(HERO_SITES.length * 2);
+    expect(figure).toMatch(/role="radiogroup" aria-label="Show the page"/);
+    for (const option of [
+      'Original',
+      'Fitted',
+      ...HERO_SITES.map((s) => s.name),
+    ])
+      expect(words).toContain(option);
+    // What changed is the extension's own record for that page view.
+    expect(words).toContain('What WebAble changed');
+    for (const change of first.changes)
+      expect(words).toContain(
+        isSizeChange(change) ? change.label : change.said,
+      );
+    expect(figure.match(/class="wa-fit-mark"/g)).toHaveLength(
+      first.changes.filter(isSizeChange).length,
+    );
+    expect(words).toContain('Real screenshots of WebAble in Chrome');
+    expect(words).toContain('WebAble isn’t affiliated with these sites.');
   });
 
-  it('tells the verifier story with the exact rollback sentence', () => {
-    expect(text).toContain('Line spacing was undone');
-    expect(text).toContain(
-      'It made text overlap here, so WebAble put it back.',
+  it('shows the Jev Lens checking each rewrite before it stays', () => {
+    const card = html.slice(
+      html.indexOf('aria-labelledby="verify-title"'),
+      html.indexOf('aria-labelledby="feature-changes"'),
     );
+    const words = textOf(card);
+    expect(words).toContain('Checked before it stays');
+    expect(words).toContain('keeps the page’s own words');
+    expect(words).toContain('Jev picked 9 of 11 paragraphs to rewrite.');
+    expect(card).toMatch(/<img [^>]*alt="A CBS News story [^"]+"/);
+    expect(card).toContain('lens-cbs.webp');
   });
 
   it('says what is and is not sent, in plain nouns', () => {
@@ -298,9 +344,10 @@ describe('document pages', () => {
     expect(text).toContain('Evidence: strong');
   });
 
-  it('opens the research with a table of every change, linked to its block', () => {
+  it('lists every change in a table, linked to its block', () => {
     const html = render(<ResearchDoc />);
-    const table = html.slice(html.indexOf('<table'), html.indexOf('</table>'));
+    const start = html.indexOf('<table class="ws-table ws-table--changes"');
+    const table = html.slice(start, html.indexOf('</table>', start));
     expect(table).toContain('What WebAble does');
     const present = ids(html);
     const links = hrefs(table);

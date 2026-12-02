@@ -54,10 +54,56 @@ main h1[tabindex='-1']:focus,
 
 /* ---------- Site frame ---------- */
 
+/*
+ * The public site is pure white, with warm-grey cards and hairlines (after
+ * x.ai and vercel.com). These tokens only exist inside the site frame; the
+ * app, Tune and the extension keep the paper canvas.
+ */
 .wa-site {
+  --canvas: #ffffff;
+  --header-bg: rgb(255 255 255 / 0.84);
+  --m-card: #f6f6f3;
+  --m-card-2: #efeee9;
+  --m-hair: #e7e6e1;
+  --m-soft: #efeee9;
+  --m-soft-hover: #e5e4de;
+  --m-chrome: #f4f4f1;
+  --m-shadow:
+    0 0 0 1px rgb(20 20 18 / 0.07), 0 1px 2px rgb(20 20 18 / 0.04),
+    0 24px 48px -16px rgb(24 32 24 / 0.2);
+
   display: flex;
   flex-direction: column;
   min-block-size: 100dvh;
+  background: var(--canvas);
+}
+
+:root[data-theme='dark'] .wa-site {
+  --canvas: #111110;
+  --header-bg: rgb(17 17 16 / 0.84);
+  --m-card: #1a1a18;
+  --m-card-2: #22221f;
+  --m-hair: #2a2a26;
+  --m-soft: #24241f;
+  --m-soft-hover: #2e2e29;
+  --m-chrome: #1d1d1a;
+  --m-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.7);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .wa-site {
+    --canvas: #111110;
+    --header-bg: rgb(17 17 16 / 0.84);
+    --m-card: #1a1a18;
+    --m-card-2: #22221f;
+    --m-hair: #2a2a26;
+    --m-soft: #24241f;
+    --m-soft-hover: #2e2e29;
+    --m-chrome: #1d1d1a;
+    --m-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.7);
+  }
 }
 
 .wa-site__main {
@@ -94,7 +140,20 @@ main h1[tabindex='-1']:focus,
 }
 
 .wa-site-header[data-scrolled] {
-  border-block-end-color: var(--line);
+  border-block-end-color: var(--m-hair, var(--line));
+}
+
+/* Header actions are pills: Sign in on a soft fill, the one ink action beside it. */
+.wa-site-header .wa-btn--md {
+  --_px: 1.125rem;
+}
+.wa-site-header__sign-in.wa-btn--ghost {
+  background: var(--m-soft, var(--surface-tonal));
+}
+@media (hover: hover) and (pointer: fine) {
+  .wa-site-header__sign-in.wa-btn--ghost:hover {
+    background: var(--m-soft-hover, var(--surface-hover));
+  }
 }
 
 .wa-site-header__inner {
@@ -180,14 +239,6 @@ main h1[tabindex='-1']:focus,
 .wa-site-header__menu {
   --_px: var(--space-3);
   margin-inline-end: calc(-1 * var(--space-3));
-}
-
-/* Below 64em the word stands alone: the mark's bars would sit beside the
-   Menu glyph and read as a second menu. */
-@container wa-header (max-width: 63.99em) {
-  .wa-site-header__brand .wa-wordmark__mark {
-    display: none;
-  }
 }
 
 /* Below 30em: a 48 px icon-only Menu. Its word stays as the accessible name.
@@ -280,9 +331,9 @@ main h1[tabindex='-1']:focus,
 
 .wa-site-footer {
   container: wa-footer / inline-size;
-  padding-block: calc(var(--section-y) / 2);
-  border-block-start: var(--bw-hair) solid var(--line);
-  background: var(--surface-tonal);
+  padding-block: var(--space-16) var(--space-10);
+  border-block-start: var(--bw-hair) solid var(--m-hair, var(--line));
+  background: var(--canvas);
 }
 
 .wa-site-footer__inner,
@@ -306,26 +357,27 @@ main h1[tabindex='-1']:focus,
 }
 
 .wa-site-footer__honesty {
-  max-inline-size: var(--w-prose);
+  max-inline-size: 22rem;
   margin: 0;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  color: var(--ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+  letter-spacing: var(--track-meta);
+  color: var(--ink-3);
 }
 
 .wa-site-footer__heading {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-1);
   font-size: var(--text-meta);
   font-weight: var(--weight-medium);
   line-height: var(--leading-meta);
   letter-spacing: var(--track-meta);
-  color: var(--ink-2);
+  color: var(--ink);
 }
 
 .wa-site-footer__column ul {
   display: grid;
   justify-items: start;
-  gap: var(--space-2);
+  gap: 0;
   margin: 0;
   padding: 0;
 }
@@ -335,8 +387,8 @@ main h1[tabindex='-1']:focus,
   align-items: center;
   min-block-size: var(--target-min);
   border-radius: var(--radius-1);
-  color: var(--ink);
-  font-size: var(--text-ui);
+  color: var(--ink-2);
+  font-size: var(--text-meta);
   line-height: var(--leading-label);
   text-decoration-line: none;
   text-decoration-thickness: 1px;
@@ -345,6 +397,7 @@ main h1[tabindex='-1']:focus,
 
 @media (hover: hover) and (pointer: fine) {
   .wa-site-footer__link:hover {
+    color: var(--ink);
     text-decoration-line: underline;
   }
 }
@@ -374,7 +427,7 @@ main h1[tabindex='-1']:focus,
   flex: 1 0 100%;
   order: -1;
   margin-block-end: var(--space-4);
-  border-block-start: var(--bw-hair) solid var(--line);
+  border-block-start: var(--bw-hair) solid var(--m-hair, var(--line));
 }
 
 .wa-site-footer__theme {
@@ -391,9 +444,9 @@ main h1[tabindex='-1']:focus,
   color: var(--ink-2);
 }
 
-/* The control's track is tonal; on the tonal band it sits in a canvas well. */
+/* The control's track sits on a soft fill on the white band. */
 .wa-site-footer .wa-segmented {
-  background: var(--canvas);
+  background: var(--m-soft, var(--surface-tonal));
 }
 
 /* ThemeControl: three segments, or its native select where they cannot fit. */
