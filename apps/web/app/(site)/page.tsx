@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ForwardEmailLink } from '../../components/site/home/ForwardEmailLink';
 import { HomePage } from '../../components/site/home/HomePage';
 
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <HomePage />;
+  return (
+    <>
+      <ForwardEmailLink />
+      <HomePage />
+    </>
+  );
 }

@@ -98,3 +98,22 @@ export function authCallbackUrl(webOrigin: string, next: string): string {
   url.searchParams.set('next', safeNextPath(next));
   return url.toString();
 }
+
+const LINK_KEYS = ['code', 'token_hash', 'error_code'];
+
+/**
+ * When Supabase won't send an email link back to the address the site asked
+ * for, it sends the person to its Site URL (the home page) with the same
+ * ?code= or ?token_hash= attached, and nothing signs them in. Given the home
+ * page's location.search and location.hash, returns the callback page to
+ * finish that link on, or null when the page wasn't opened from an email link.
+ */
+export function strayAuthLinkPath(search: string, hash = ''): string | null {
+  const query = new URLSearchParams(search);
+  const fragment = new URLSearchParams(hash.replace(/^#/, ''));
+  const fromLink =
+    LINK_KEYS.some((key) => query.has(key)) || fragment.has('error_code');
+  if (!fromLink) return null;
+  const qs = query.toString();
+  return `${AUTH_CALLBACK_PATH}/${qs ? `?${qs}` : ''}${hash}`;
+}
