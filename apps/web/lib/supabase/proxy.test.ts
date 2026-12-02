@@ -92,6 +92,24 @@ describe('updateSession', () => {
     }
   });
 
+  it('passes email links that landed on the home page to the callback', async () => {
+    mockClaims(null);
+    const res = await updateSession(request('/?code=abc-123'));
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe(
+      'http://localhost:3000/auth/callback?code=abc-123',
+    );
+    expect(res.headers.get('cache-control')).toBe('private, no-store');
+    const expired = await updateSession(
+      request('/?error=access_denied&error_code=otp_expired'),
+    );
+    expect(expired.headers.get('location')).toBe(
+      'http://localhost:3000/auth/callback?error=access_denied&error_code=otp_expired',
+    );
+    const elsewhere = await updateSession(request('/privacy?code=abc'));
+    expect(elsewhere.headers.get('location')).toBeNull();
+  });
+
   it('treats a verification failure as signed out', async () => {
     mockClaims({ sub: 'u1' }, { throws: true });
     const res = await updateSession(request('/app'));

@@ -2,7 +2,11 @@ import { createServerClient } from '@supabase/ssr';
 import type { Database } from '@webable/core';
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { isProtectedPath, signInPath } from '../auth/routes';
+import {
+  AUTH_CALLBACK_PATH,
+  isProtectedPath,
+  signInPath,
+} from '../auth/routes';
 import { getPublicEnv } from '../env';
 
 /**
@@ -18,6 +22,9 @@ import { getPublicEnv } from '../env';
 export async function updateSession(
   request: NextRequest,
 ): Promise<NextResponse> {
+  const strayLink = forwardStrayAuthLink(request);
+  if (strayLink) return strayLink;
+
   let response = NextResponse.next({ request });
 
   let env: ReturnType<typeof getPublicEnv>;
@@ -67,6 +74,28 @@ export async function updateSession(
     return redirectToSignIn(request, response);
   }
   return response;
+}
+
+/**
+ * When Supabase does not accept an email link's redirect URL, it sends the
+ * person to the project's Site URL instead, so the link lands on "/?code=..."
+ * and nobody gets signed in. Pass those links on to the callback that
+ * finishes sign-in (it falls back to /app when there is no `next`).
+ */
+function forwardStrayAuthLink(request: NextRequest): NextResponse | null {
+  const { pathname, searchParams, search } = request.nextUrl;
+  if (pathname !== '/') return null;
+  if (
+    !searchParams.has('code') &&
+    !searchParams.has('token_hash') &&
+    !searchParams.has('error_code')
+  )
+    return null;
+  const url = new URL(AUTH_CALLBACK_PATH, request.nextUrl.origin);
+  url.search = search;
+  const redirect = NextResponse.redirect(url);
+  redirect.headers.set('Cache-Control', 'private, no-store');
+  return redirect;
 }
 
 /** Redirect to sign-in, carrying any refreshed or cleared auth cookies along. */
