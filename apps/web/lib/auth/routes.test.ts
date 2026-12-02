@@ -5,6 +5,7 @@ import {
   isProtectedPath,
   safeNextPath,
   signInPath,
+  strayAuthLinkPath,
 } from './routes';
 
 describe('safeNextPath', () => {
@@ -106,5 +107,30 @@ describe('authCallbackUrl', () => {
     expect(authCallbackUrl('https://webable.example', '//evil.example')).toBe(
       'https://webable.example/auth/callback/?next=%2Fapp',
     );
+  });
+});
+
+describe('strayAuthLinkPath', () => {
+  it('sends email links that landed on the home page to the callback', () => {
+    expect(strayAuthLinkPath('?code=abc-123')).toBe(
+      '/auth/callback/?code=abc-123',
+    );
+    expect(strayAuthLinkPath('?token_hash=t1&type=magiclink')).toBe(
+      '/auth/callback/?token_hash=t1&type=magiclink',
+    );
+    expect(
+      strayAuthLinkPath('?error=access_denied&error_code=otp_expired'),
+    ).toBe('/auth/callback/?error=access_denied&error_code=otp_expired');
+  });
+
+  it('carries errors Supabase put in the fragment', () => {
+    expect(
+      strayAuthLinkPath('', '#error=access_denied&error_code=otp_expired'),
+    ).toBe('/auth/callback/#error=access_denied&error_code=otp_expired');
+  });
+
+  it('leaves ordinary visits alone', () => {
+    expect(strayAuthLinkPath('')).toBeNull();
+    expect(strayAuthLinkPath('?utm_source=mail', '#faq')).toBeNull();
   });
 });
